@@ -30,15 +30,11 @@ function loadSnippets() {
 function populateLanguageFilter() {
   const languages = [...new Set(allSnippets.map(s => s.language))];
   const select = document.getElementById('languageFilter');
-  const langEmojis = {
-    javascript: '🟨', python: '🐍', html: '🌐', css: '🎨', java: '☕',
-    cpp: '⚡', php: '🐘', ruby: '💎', go: '🐹', rust: '🦀'
-  };
-  select.innerHTML = '<option value="">🌐 All Languages</option>';
+  select.innerHTML = '<option value="">All Languages</option>';
   languages.forEach(lang => {
     const option = document.createElement('option');
     option.value = lang;
-    option.textContent = `${langEmojis[lang] || '📄'} ${lang.charAt(0).toUpperCase() + lang.slice(1)}`;
+    option.textContent = lang.charAt(0).toUpperCase() + lang.slice(1);
     select.appendChild(option);
   });
 }
@@ -56,16 +52,24 @@ function displaySnippets(snippets) {
     return;
   }
 
-  const langEmojis = {
-    javascript: '🟨', python: '🐍', html: '🌐', css: '🎨', java: '☕',
-    cpp: '⚡', php: '🐘', ruby: '💎', go: '🐹', rust: '🦀'
+  const langIcons = {
+    javascript: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg',
+    python: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg',
+    html: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg',
+    css: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg',
+    java: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg',
+    cpp: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg',
+    php: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/php/php-original.svg',
+    ruby: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/ruby/ruby-original.svg',
+    go: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/go/go-original.svg',
+    rust: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/rust/rust-plain.svg'
   };
 
   container.innerHTML = snippets.map((snippet, index) => `
     <div class="snippet-card" data-id="${snippet.id}" style="background: rgba(255,255,255,0.9); border: 1px solid rgba(229,231,235,0.5); border-radius: 1rem; padding: 1rem; margin-bottom: 0.75rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: all 0.2s; backdrop-filter: blur(4px);">
       <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
         <h3 style="font-weight: 600; color: #1f2937; font-size: 0.875rem; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
-          <span style="font-size: 1.125rem;">${langEmojis[snippet.language] || '📄'}</span>
+          <img src="${langIcons[snippet.language] || 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/code/code-original.svg'}" alt="${snippet.language}" style="width: 1.125rem; height: 1.125rem;">
           ${escapeHtml(snippet.title)}
         </h3>
         <div style="display: flex; gap: 0.25rem;">
@@ -79,7 +83,8 @@ function displaySnippets(snippets) {
         ${snippet.tags.map(tag => `<span style="background: linear-gradient(135deg, #dbeafe, #e0e7ff); color: #1e40af; padding: 0.25rem 0.625rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500;">#${escapeHtml(tag)}</span>`).join('')}
       </div>
       <div style="position: relative;">
-        <pre style="font-size: 0.75rem; background: linear-gradient(135deg, #f9fafb, #f3f4f6); padding: 0.75rem; border-radius: 0.75rem; overflow-x: auto; border: 1px solid rgba(229,231,235,0.5); margin: 0; font-family: 'Consolas', 'Monaco', monospace; line-height: 1.4;"><code class="language-${snippet.language}">${escapeHtml(snippet.code)}</code></pre>
+        <pre class="code-preview" data-id="${snippet.id}" style="font-size: 0.75rem; background: linear-gradient(135deg, #f9fafb, #f3f4f6); padding: 0.75rem; border-radius: 0.75rem; overflow-x: auto; overflow-y: auto; border: 1px solid rgba(229,231,235,0.5); margin: 0; font-family: 'Consolas', 'Monaco', monospace; line-height: 1.4; max-height: 315px; transition: max-height 0.3s;"><code class="language-${snippet.language}">${escapeHtml(snippet.code)}</code></pre>
+        ${snippet.code.split('\n').length > 15 ? `<button class="expand-btn" data-id="${snippet.id}" style="margin-top: 0.5rem; padding: 0.375rem 0.75rem; background: #6366f1; color: white; border: none; border-radius: 0.5rem; font-size: 0.75rem; cursor: pointer; font-weight: 500;">Show More</button>` : ''}
       </div>
     </div>
   `).join('');
@@ -106,6 +111,20 @@ function displaySnippets(snippets) {
   container.querySelectorAll('.snippet-card').forEach(card => {
     card.addEventListener('mouseenter', () => card.style.boxShadow = '0 8px 25px rgba(0,0,0,0.15)');
     card.addEventListener('mouseleave', () => card.style.boxShadow = '0 4px 6px rgba(0,0,0,0.1)');
+  });
+  
+  container.querySelectorAll('.expand-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id;
+      const pre = container.querySelector(`.code-preview[data-id="${id}"]`);
+      if (pre.style.maxHeight === '315px' || !pre.style.maxHeight) {
+        pre.style.maxHeight = 'none';
+        btn.textContent = 'Show Less';
+      } else {
+        pre.style.maxHeight = '315px';
+        btn.textContent = 'Show More';
+      }
+    });
   });
 
   // Apply syntax highlighting

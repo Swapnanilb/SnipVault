@@ -23,22 +23,66 @@ function showFloatingButton(selection) {
   try {
     hideFloatingButton();
     
+    // Check if selection is in textarea, input, or contenteditable
+    const activeEl = document.activeElement;
+    const isEditable = activeEl && (
+      activeEl.tagName === 'TEXTAREA' || 
+      activeEl.tagName === 'INPUT' ||
+      activeEl.isContentEditable ||
+      activeEl.closest('[contenteditable="true"]')
+    );
+    
+    if (isEditable) {
+      // For editable elements, use the element's bounding box
+      const rect = activeEl.getBoundingClientRect();
+      const top = rect.top + window.scrollY - 40;
+      const left = rect.left + window.scrollX;
+      
+      createButton(top, left, selection.toString());
+      return;
+    }
+    
     if (!selection || !selection.rangeCount) return;
     
     const range = selection.getRangeAt(0);
-    const rect = range.getBoundingClientRect();
+    let rect = range.getBoundingClientRect();
   
-  let top = rect.top - 50;
-  let left = rect.left + (rect.width / 2) - 20;
+  // Use client rects for better positioning in editable fields
+  const clientRects = range.getClientRects();
+  if (clientRects.length > 0) {
+    // Take the last rect so it positions near the end of the selection
+    const lastRect = clientRects[clientRects.length - 1];
+    // Only use if it has valid dimensions
+    if (lastRect.width > 0 && lastRect.height > 0) {
+      rect = lastRect;
+    }
+  }
   
-  if (top < 10) top = rect.bottom + 10;
+  // Skip if rect is still invalid
+  if (!rect || rect.width === 0 || rect.height === 0) {
+    return;
+  }
+  
+  // Position menu near the selected text (like ChatGPT)
+  let top = rect.top + window.scrollY - 40;
+  let left = rect.left + window.scrollX;
+  
+  createButton(top, left, selection.toString());
+  } catch (error) {
+    console.error('Error showing floating button:', error);
+  }
+}
+
+function createButton(top, left, selectedText) {
+  // Keep within viewport
+  if (top < window.scrollY + 10) top = window.scrollY + 60;
   if (left < 10) left = 10;
   if (left > window.innerWidth - 50) left = window.innerWidth - 50;
   
   floatingButton = document.createElement('div');
   floatingButton.innerHTML = '💾';
   floatingButton.style.cssText = `
-    position: fixed !important;
+    position: absolute !important;
     top: ${top}px !important;
     left: ${left}px !important;
     width: 40px !important;
@@ -66,7 +110,7 @@ function showFloatingButton(selection) {
     e.preventDefault();
     e.stopPropagation();
     hideFloatingButton();
-    showSnippetDialog(selection.toString());
+    showSnippetDialog(selectedText);
   });
   
   document.body.appendChild(floatingButton);
@@ -76,9 +120,6 @@ function showFloatingButton(selection) {
     floatingButton.style.transform = 'scale(1)';
     floatingButton.style.opacity = '1';
   });
-  } catch (error) {
-    console.error('Error showing floating button:', error);
-  }
 }
 
 function hideFloatingButton() {
