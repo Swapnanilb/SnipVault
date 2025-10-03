@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { width: 380px; height: 500px; margin: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    * { box-sizing: border-box; }
+  </style>
+  <link href="tailwind.css" rel="stylesheet">
+  <link href="popup.css" rel="stylesheet">
+  <link href="../libs/prism.css" rel="stylesheet">
+</head>
+<body style="background: linear-gradient(135deg, #f8fafc, #eff6ff); margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif;">
+  <div style="padding: 1rem;">
+    <div style="display: flex; align-items: center; margin-bottom: 1.5rem;">
+      <div style="width: 2rem; height: 2rem; background: linear-gradient(135deg, #6366f1, #8b5cf6); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; margin-right: 0.75rem;">
+        <svg style="width: 1.25rem; height: 1.25rem; color: white;" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/>
+        </svg>
+      </div>
+      <h1 style="font-size: 1.25rem; font-weight: 700; background: linear-gradient(135deg, #6366f1, #8b5cf6); -webkit-background-clip: text; background-clip: text; color: transparent; margin: 0;">Code Snippets</h1>
+    </div>
+    
+    <div style="margin-bottom: 1rem;">
+      <div style="position: relative;">
+        <svg style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); width: 1rem; height: 1rem; color: #9ca3af;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Search snippets..." 
+               style="width: 100%; padding: 0.75rem 1rem 0.75rem 2.5rem; border: 1px solid #e5e7eb; border-radius: 0.75rem; background: rgba(255,255,255,0.8); backdrop-filter: blur(4px); outline: none; transition: all 0.2s;">
+      </div>
+    </div>
+
+    <div style="margin-bottom: 1.25rem;">
+      <select id="languageFilter" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #e5e7eb; border-radius: 0.75rem; background: rgba(255,255,255,0.8); backdrop-filter: blur(4px); outline: none; transition: all 0.2s;">
+        <option value="">🌐 All Languages</option>
+      </select>
+    </div>
+
+    <div id="snippetsList" style="max-height: 20rem; overflow-y: auto; margin-bottom: 1.25rem;">
+      <!-- Snippets will be loaded here -->
+    </div>
+
+    <div style="margin-top: 1.25rem; display: flex; gap: 0.5rem;">
+      <button id="addSnippetBtn" style="flex: 1; padding: 0.75rem 1rem; background: linear-gradient(135deg, #10b981, #059669); color: white; border-radius: 0.75rem; border: none; font-size: 0.875rem; font-weight: 500; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: all 0.2s;">
+        ➕ Add Snippet
+      </button>
+      <button id="optionsBtn" style="flex: 1; padding: 0.75rem 1rem; background: linear-gradient(135deg, #4b5563, #374151); color: white; border-radius: 0.75rem; border: none; font-size: 0.875rem; font-weight: 500; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: all 0.2s;">
+        ⚙️ Options
+      </button>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div id="editModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
+    <div style="position: absolute; top: 10px; left: 10px; right: 10px; bottom: 10px; background: white; border-radius: 12px; padding: 16px; overflow-y: auto;">
+      <h3 style="margin: 0 0 12px 0; font-size: 16px; font-weight: bold;">✏️ Edit Snippet</h3>
+      <div style="margin-bottom: 8px;">
+        <input type="text" id="editTitle" placeholder="Title" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; box-sizing: border-box;">
+      </div>
+      <div style="margin-bottom: 8px;">
+        <select id="editLanguage" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; box-sizing: border-box;">
+          <option value="javascript">🟨 JavaScript</option>
+          <option value="python">🐍 Python</option>
+          <option value="html">🌐 HTML</option>
+          <option value="css">🎨 CSS</option>
+          <option value="java">☕ Java</option>
+          <option value="cpp">⚡ C++</option>
+          <option value="php">🐘 PHP</option>
+          <option value="ruby">💎 Ruby</option>
+          <option value="go">🐹 Go</option>
+          <option value="rust">🦀 Rust</option>
+        </select>
+      </div>
+      <div style="margin-bottom: 8px;">
+        <input type="text" id="editTags" placeholder="Tags (comma-separated)" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; box-sizing: border-box;">
+      </div>
+      <div style="margin-bottom: 12px;">
+        <textarea id="editCode" placeholder="Code" style="width: 100%; height: 120px; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 12px; font-family: monospace; resize: vertical; box-sizing: border-box;"></textarea>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button id="cancelEdit" style="flex: 1; padding: 8px; border: 1px solid #ddd; background: white; border-radius: 6px; cursor: pointer; font-size: 14px;">Cancel</button>
+        <button id="saveEdit" style="flex: 1; padding: 8px; border: none; background: #6366f1; color: white; border-radius: 6px; cursor: pointer; font-size: 14px;">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../libs/prism.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Resize SnipVault Icons</title>
+</head>
+<body>
+    <h2>Icon Resizer for SnipVault</h2>
+    <input type="file" id="fileInput" accept="image/*">
+    <br><br>
+    <canvas id="canvas16" width="16" height="16" style="border:1px solid #ccc; margin:5px;"></canvas>
+    <canvas id="canvas48" width="48" height="48" style="border:1px solid #ccc; margin:5px;"></canvas>
+    <canvas id="canvas128" width="128" height="128" style="border:1px solid #ccc; margin:5px;"></canvas>
+    <br><br>
+    <button id="download16">Download 16x16</button>
+    <button id="download48">Download 48x48</button>
+    <button id="download128">Download 128x128</button>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const canvas16 = document.getElementById('canvas16');
+        const canvas48 = document.getElementById('canvas48');
+        const canvas128 = document.getElementById('canvas128');
+        const ctx16 = canvas16.getContext('2d');
+        const ctx48 = canvas48.getContext('2d');
+        const ctx128 = canvas128.getContext('2d');
+
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const img = new Image();
+                    img.onload = function() {
+                        // Clear canvases
+                        ctx16.clearRect(0, 0, 16, 16);
+                        ctx48.clearRect(0, 0, 48, 48);
+                        ctx128.clearRect(0, 0, 128, 128);
+                        
+                        // Draw resized images
+                        ctx16.drawImage(img, 0, 0, 16, 16);
+                        ctx48.drawImage(img, 0, 0, 48, 48);
+                        ctx128.drawImage(img, 0, 0, 128, 128);
+                    };
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function downloadCanvas(canvas, filename) {
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+
+        document.getElementById('download16').addEventListener('click', () => {
+            downloadCanvas(canvas16, 'icon16.png');
+        });
+
+        document.getElementById('download48').addEventListener('click', () => {
+            downloadCanvas(canvas48, 'icon48.png');
+        });
+
+        document.getElementById('download128').addEventListener('click', () => {
+            downloadCanvas(canvas128, 'icon128.png');
+        });
+    </script>
+</body>
+</html>
