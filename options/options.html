@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>SnipVault - Options</title>
-  <link href="../popup/tailwind.css" rel="stylesheet">
+  <link href="../popup/styles.css" rel="stylesheet">
   <style>
     body { background: #f3f4f6; }
     .card { background: white; border: 1px solid #e5e7eb; }
@@ -67,7 +67,7 @@
       <div style="display: flex; gap: 0.75rem;">
         <input type="text" id="newTagInput" placeholder="Add new tag..." 
                style="flex: 1; padding: 0.75rem 1rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 0.875rem; background: white; color: #1f2937;">
-        <button id="addTagBtn" style="padding: 0.75rem 1.5rem; background: #6366f1; color: white; border-radius: 0.5rem; font-weight: 500; border: none; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#4f46e5'" onmouseout="this.style.background='#6366f1'">
+        <button id="addTagBtn" style="padding: 0.75rem 1.5rem; background: #6366f1; color: white; border-radius: 0.5rem; font-weight: 500; border: none; cursor: pointer; transition: background 0.2s;">
           Add Tag
         </button>
       </div>
@@ -89,7 +89,7 @@
         <div>
           <h3 style="font-size: 1.125rem; font-weight: 500; color: #1f2937; margin-bottom: 0.75rem;">Export Snippets</h3>
           <p style="font-size: 0.875rem; color: #6b7280; margin-bottom: 1rem;">Download all your snippets as a JSON file for backup or sharing.</p>
-          <button id="exportBtn" style="width: 100%; padding: 1rem 1.5rem; background: #10b981; color: white; border-radius: 0.5rem; font-weight: 500; border: none; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#059669'" onmouseout="this.style.background='#10b981'">
+          <button id="exportBtn" style="width: 100%; padding: 1rem 1.5rem; background: #10b981; color: white; border-radius: 0.5rem; font-weight: 500; border: none; cursor: pointer; transition: background 0.2s;">
             Export All Snippets
           </button>
         </div>
@@ -99,7 +99,7 @@
           <h3 style="font-size: 1.125rem; font-weight: 500; color: #1f2937; margin-bottom: 0.75rem;">Import Snippets</h3>
           <p style="font-size: 0.875rem; color: #6b7280; margin-bottom: 1rem;">Import snippets from a JSON file. This will merge with existing snippets.</p>
           <input type="file" id="importFile" accept=".json" style="display: none;">
-          <button id="importBtn" style="width: 100%; padding: 1rem 1.5rem; background: #3b82f6; color: white; border-radius: 0.5rem; font-weight: 500; border: none; cursor: pointer; margin-bottom: 0.75rem; transition: background 0.2s;" onmouseover="this.style.background='#2563eb'" onmouseout="this.style.background='#3b82f6'">
+          <button id="importBtn" style="width: 100%; padding: 1rem 1.5rem; background: #3b82f6; color: white; border-radius: 0.5rem; font-weight: 500; border: none; cursor: pointer; margin-bottom: 0.75rem; transition: background 0.2s;">
             Choose File to Import
           </button>
           <div id="importStatus" style="font-size: 0.875rem; color: #6b7280;"></div>
@@ -120,7 +120,7 @@
       <div>
         <h3 style="font-size: 1.125rem; font-weight: 500; color: #1f2937; margin-bottom: 0.5rem;">Clear All Data</h3>
         <p style="font-size: 0.875rem; color: #6b7280; margin-bottom: 1rem;">This will permanently delete all your saved snippets. This action cannot be undone.</p>
-        <button id="clearAllBtn" style="padding: 1rem 1.5rem; background: #ef4444; color: white; border-radius: 0.5rem; font-weight: 500; border: none; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#dc2626'" onmouseout="this.style.background='#ef4444'">
+        <button id="clearAllBtn" style="padding: 1rem 1.5rem; background: #ef4444; color: white; border-radius: 0.5rem; font-weight: 500; border: none; cursor: pointer; transition: background 0.2s;">
           Clear All Snippets
         </button>
       </div>

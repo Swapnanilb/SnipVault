@@ -7,16 +7,34 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function setupEventListeners() {
-  document.getElementById('addTagBtn').addEventListener('click', addNewTag);
+  const addTagBtn = document.getElementById('addTagBtn');
+  const exportBtn = document.getElementById('exportBtn');
+  const importBtn = document.getElementById('importBtn');
+  const clearAllBtn = document.getElementById('clearAllBtn');
+
+  addTagBtn.addEventListener('click', addNewTag);
+  addTagBtn.addEventListener('mouseover', () => addTagBtn.style.background = '#4f46e5');
+  addTagBtn.addEventListener('mouseout', () => addTagBtn.style.background = '#6366f1');
+
   document.getElementById('newTagInput').addEventListener('keypress', (e) => {
     if (e.key === 'Enter') addNewTag();
   });
-  document.getElementById('exportBtn').addEventListener('click', exportSnippets);
-  document.getElementById('importBtn').addEventListener('click', () => {
+
+  exportBtn.addEventListener('click', exportSnippets);
+  exportBtn.addEventListener('mouseover', () => exportBtn.style.background = '#059669');
+  exportBtn.addEventListener('mouseout', () => exportBtn.style.background = '#10b981');
+
+  importBtn.addEventListener('click', () => {
     document.getElementById('importFile').click();
   });
+  importBtn.addEventListener('mouseover', () => importBtn.style.background = '#2563eb');
+  importBtn.addEventListener('mouseout', () => importBtn.style.background = '#3b82f6');
+
   document.getElementById('importFile').addEventListener('change', importSnippets);
-  document.getElementById('clearAllBtn').addEventListener('click', clearAllData);
+
+  clearAllBtn.addEventListener('click', clearAllData);
+  clearAllBtn.addEventListener('mouseover', () => clearAllBtn.style.background = '#dc2626');
+  clearAllBtn.addEventListener('mouseout', () => clearAllBtn.style.background = '#ef4444');
 }
 
 function loadData() {
@@ -52,7 +70,7 @@ function displayTags() {
   container.innerHTML = allTags.map(tag => `
     <span style="display: inline-flex; align-items: center; padding: 0.5rem 0.75rem; border-radius: 9999px; font-size: 0.875rem; background: #dbeafe; color: #1e40af; font-weight: 500;">
       ${escapeHtml(tag)}
-      <button data-tag="${escapeHtml(tag)}" class="remove-tag-btn" style="margin-left: 0.5rem; color: #1e40af; background: none; border: none; cursor: pointer; font-size: 1.25rem; line-height: 1; padding: 0; font-weight: bold;" onmouseover="this.style.color='#1e3a8a'" onmouseout="this.style.color='#1e40af'">
+      <button data-tag="${escapeHtml(tag)}" class="remove-tag-btn" style="margin-left: 0.5rem; color: #1e40af; background: none; border: none; cursor: pointer; font-size: 1.25rem; line-height: 1; padding: 0; font-weight: bold;">
         ×
       </button>
     </span>
@@ -61,6 +79,8 @@ function displayTags() {
   // Add event listeners to remove buttons
   container.querySelectorAll('.remove-tag-btn').forEach(btn => {
     btn.addEventListener('click', () => removeTag(btn.dataset.tag));
+    btn.addEventListener('mouseover', () => btn.style.color = '#1e3a8a');
+    btn.addEventListener('mouseout', () => btn.style.color = '#1e40af');
   });
 }
 
@@ -171,6 +191,7 @@ function importSnippets(event) {
       const importedSnippets = importData.snippets.map(snippet => ({
         ...snippet,
         id: Date.now() + Math.random(), // Ensure unique IDs
+        language: normalizeLanguage(snippet.language), // Normalize language name
         importedAt: new Date().toISOString()
       }));
 
@@ -267,6 +288,24 @@ function showNotification(message, type = 'success') {
       }
     }, 300);
   }, 3000);
+}
+
+function normalizeLanguage(language) {
+  if (!language) return 'javascript';
+  
+  const normalized = language.toLowerCase().trim();
+  const languageMap = {
+    'js': 'javascript',
+    'py': 'python',
+    'c++': 'cpp',
+    'c#': 'csharp',
+    'typescript': 'javascript',
+    'ts': 'javascript',
+    'html/css': 'html',
+    'htmlcss': 'html'
+  };
+  
+  return languageMap[normalized] || normalized;
 }
 
 function escapeHtml(text) {
